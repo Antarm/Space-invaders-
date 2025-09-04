@@ -1,0 +1,68 @@
+/**
+ * @(#)Paddle.java
+ *
+ *
+ * @author 
+ * @version 1.00 2022/10/26
+ */
+import java.awt.*;
+import javax.swing.*;
+import java.util.ArrayList;
+public class Paddle {
+ static int  y;
+int left;
+int right;
+static int lives; 
+ public static int x;
+
+    public Paddle(int xx, int l, int r) {
+     x=xx;
+     y = 700;
+     left = l;
+     right = r;
+     lives = 3;
+   
+    }
+    public int getX(){ //returns x value
+        return x;
+      }
+    
+      public int getY(){ //returns y value
+        return y;
+      }
+    public void move(boolean []keys){
+     if(keys[left] && x>10){
+
+      x -= 10;
+     }
+     if(keys[right] && x<750){
+      x += 10;
+     }
+    }
+    public Rectangle hitB(){
+     return new Rectangle(x,y,40,40);
+    }
+
+    public void hit(ArrayList<AlienBullet> alienbullets){ //if the bullet hits the player
+        AlienBullet alienbullet;
+        for(int i=0; i<alienbullets.size(); i++){ //loops through bullets arraylist
+          alienbullet = alienbullets.get(i);//gets ith bullet
+          Rectangle bull_box = new Rectangle(alienbullet.getX(), alienbullet.getY(), 5, 5); //gets hitbox of bullet
+          if(bull_box.intersects(hitB())){ //checks if bullet is hitting ship
+            
+            alienbullets.remove(i); //removes bullet
+            lives -= 1; //removes lives
+          }
+          if (lives==0){
+            SpaceInvadersPanel.screen=0;
+          }
+        }
+      }
+    public void draw(Graphics g){
+    g.drawImage(SpaceInvadersPanel.spaceship,x,y,null);
+    // g.setColor(Color.RED);
+    // g.fillRect(x,y,60,10);
+
+    }
+    
+}

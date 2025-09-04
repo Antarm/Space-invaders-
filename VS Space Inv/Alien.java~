@@ -1,0 +1,117 @@
+import java.util.*;
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+
+import javafx.geometry.Rectangle2D;
+
+public class Alien {
+  public int x, y,cooldown;
+  private static int rightleft = 5;
+  private static int down =0;
+  private Rectangle hitbox;
+
+  
+  int m=0;
+  Alien(int xx, int yy){
+   x = xx;
+   y = yy;
+   hitbox = new Rectangle(x,y,40,40);
+  }
+  
+  public void setDir(int r){
+    rightleft = r;
+  }
+  public static void fall(ArrayList<Alien> aliens){ //moves aliens down as a group
+    for(Alien i : aliens){
+     
+      
+      i.y += 1;
+   
+  
+    }
+  }
+  public void move(){
+
+    
+    cooldown--;
+    if(cooldown<=0 ){
+      x += rightleft;
+      cooldown=10;
+    
+    
+     hitbox = new Rectangle(x,y,50,50);
+    
+    
+    }
+    
+  }
+  public Rectangle alienhitbox(){
+    return hitbox;
+  }
+
+  public boolean alienHit(Bullet bullets){ //if the alien and the bullet hit
+    return(alienhitbox().intersects(bullets.bullhb()));
+  }
+
+  public static void getHit(ArrayList<Alien> aliens, ArrayList<Bullet> bullets){ 
+    for(int j = 0; j < aliens.size(); j++){ 
+      Alien alien = aliens.get(j); 
+      for(int i = 0; i < bullets.size() ; i++){ 
+        Bullet bullet = bullets.get(i);
+        System.out.println("true");
+        if (alien.alienhitbox().intersects(bullet.getX(),bullet.getY(),3,8)){ 
+          System.out.println("h");
+          bullets.remove(i); 
+          aliens.remove(j);  
+          break;
+        }
+      }
+    }
+  }
+  public void shoot(ArrayList<Alien> aliens, ArrayList<AlienBullet> alienbullet){ 
+    int random = Util.randint(0, 300);
+      if(random == 8){ 
+        Rectangle under = new Rectangle(x+24, y+60 , 50, 800-y-64); 
+        for(Alien alien : aliens){
+          if (alien.hitbox.intersects(under)){ 
+            return; 
+          }
+        }
+        alienbullet.add(new AlienBullet(x+24,y+60)); 
+      
+    }
+  }
+  
+  public void checkWall(){
+    
+    if (x <= 20){
+      
+      rightleft = 5;
+
+      fall(SpaceInvadersPanel.aliens);
+      
+ 
+      
+
+     
+    }
+    
+      
+      
+    
+    if (x +70>= 800){
+      
+      rightleft = -5;
+      fall(SpaceInvadersPanel.aliens);
+    }
+    if(y>600){
+      SpaceInvadersPanel.screen=0;
+    }
+
+    
+  }
+  
+} 
+  
+

@@ -1,0 +1,214 @@
+import java.awt.*;
+import java.awt.event.*;
+import javax.swing.*;
+import java.util.ArrayList;
+
+
+class SpaceInvadersPanel extends JPanel implements KeyListener, ActionListener, MouseListener{
+  
+
+ //array lists for enties
+ public ArrayList<Bullet> bullets; 
+ public static ArrayList<AlienBullet> alienbullet;
+ public static ArrayList<Alien> aliens;
+boolean breakcheck;
+ public Rectangle level1;
+ public static int screen = 0;
+ private boolean []keys;
+ Timer timer;
+ public int gunHeat;
+ Paddle p1;
+ int score1=0, score2=0;
+ 
+ //pictures
+
+ static Image spaceship;
+ Image alien;
+ 
+ public SpaceInvadersPanel(){//const
+  keys = new boolean[KeyEvent.KEY_LAST+1];
+  setPreferredSize(new Dimension(800, 800));
+  
+  breakcheck=false;
+  bullets = new ArrayList<Bullet>();
+  aliens =new ArrayList<Alien>();
+  alienbullet =new ArrayList<AlienBullet>();
+  
+  level1 = new Rectangle(250,300,200,50);//
+  
+  p1 = new Paddle(190, KeyEvent.VK_A, KeyEvent.VK_D);
+  setFocusable(true);
+  requestFocus();
+  addKeyListener(this);
+  addMouseListener(this);
+  timer = new Timer(19, this);
+//-----------------------------------------------------------------------
+ //pictures
+ alien = new ImageIcon("alien.png").getImage();
+ spaceship = new ImageIcon("spaceship.png").getImage();
+
+  for(int j = 0; j < 3; j++){ 
+    for(int i = 0; i < 10; i++){ 
+      aliens.add(new Alien( 90 + 70*i, 100 + 60*j)); }}
+    
+  
+  }
+
+
+
+ 
+
+
+ public void move(){
+   p1.move(keys);
+   for (int i=0; i<bullets.size(); i++){
+    bullets.get(i).move();
+   
+   }
+   for (int i=0; i<alienbullet.size(); i++){
+    alienbullet.get(i).move();
+   
+   }
+   for (int i=0; i<aliens.size(); i++){
+    aliens.get(i).move();
+    
+   }
+   for (int i=0; i<aliens.size(); i++){
+    aliens.get(i).checkWall();
+     
+    
+   }
+   gunHeat--;
+   if(gunHeat<= 0 && keys[KeyEvent.VK_SPACE]){
+     gunHeat = 20;
+    bullets.add(new Bullet(Paddle.x+23,700));
+        
+  }
+   }
+      
+  
+   
+ @Override
+ public void actionPerformed(ActionEvent e){
+  if(screen>0){
+    move();  // never draw in move
+    repaint();  // only draw
+
+  }
+  repaint();
+
+  }
+   
+
+ 
+ @Override
+ public void keyReleased(KeyEvent ke){
+  int key = ke.getKeyCode();
+  keys[key] = false;
+ } 
+ 
+ @Override
+ public void keyPressed(KeyEvent ke){
+  int key = ke.getKeyCode();
+  keys[key] = true;
+ }
+ 
+ @Override
+ public void keyTyped(KeyEvent ke){}
+ @Override
+ public void mouseClicked(MouseEvent e){
+  timer.start();
+ 
+ 
+  
+  
+ }
+ 
+
+
+
+ @Override
+ public void mouseEntered(MouseEvent e){}
+
+ @Override
+ public void mouseExited(MouseEvent e){}
+
+ @Override
+ public void mousePressed(MouseEvent e){
+  if(level1.contains(new Point(e.getX(), e.getY()))){
+    screen =1;
+  }
+  
+    
+ }
+
+ @Override
+ public void mouseReleased(MouseEvent e){}
+ 
+ @Override
+ public void paint(Graphics g){  
+  if(screen != 0 && screen !=2){
+     
+   g.setColor(Color.BLACK);
+   g.fillRect(0,0,800,800);
+
+   for (int i = 0; i < alienbullet.size(); i++){
+    g.setColor(Color.GREEN);
+    g.fillOval(alienbullet.get(i).x,alienbullet.get(i).y,5,5);
+      }
+   for (int i = 0; i < bullets.size(); i++){
+    g.setColor(Color.WHITE);
+    g.fillOval(bullets.get(i).x,bullets.get(i).y,5,5);
+      }
+   
+   for (int i = 0; i < aliens.size(); i++){
+    g.setColor(Color.ORANGE);
+    g.drawImage(alien,aliens.get(i).x,aliens.get(i).y,null);
+   }
+
+   for(int i =0; i<1080; i+=790){
+   g.setColor(Color.blue);
+   g.fillRect(0,0,800,10);
+   g.fillRect(i,0,10,810);
+   }
+   for(int i = 0; i < aliens.size(); i++){ //seeing if aliens can shoot
+    Alien a = aliens.get(i); //get ith alien
+    a.shoot(aliens, alienbullet); //alien shoots
+   }
+
+
+
+
+   p1.hit(alienbullet);
+   Alien.getHit(aliens, bullets);
+   Font font = new Font ("Bahnschrift", Font.BOLD , 50);
+   g.setFont(font);
+   g.drawString(Paddle.lives + " Lives left" ,500, 60); //displays lives remaining
+   g.drawImage(spaceship,Paddle.x,Paddle.y,null);
+   
+   
+  }
+  else if(screen != 1 && screen !=2) {
+    g.setColor(Color.BLACK);
+    g.fillRect(0,0,800,800);
+    g.setColor(Color.GREEN);
+    g.fillRect(250,300,208,50);
+    g.setColor(Color.BLACK);
+    g.fillRect(251,301,206,48);
+    Font font = new Font ("Bahnschrift", Font.BOLD , 80);
+    g.setFont(font);
+    g.setColor(Color.GREEN);
+    g.drawString("SPACE INVADERS", -1,120);
+    Font font2 = new Font ("Bahnschrift", Font.BOLD , 50);
+    g.setFont(font2);
+    g.setColor(Color.GREEN);
+    g.drawString("LEVEL 1", 251,343);
+    g.fillRect(250,370,208,50);
+    g.setColor(Color.BLACK);
+    g.fillRect(251,371,206,48);
+    g.setColor(Color.GREEN);
+    g.drawString("LEVEL 2", 251,412);
+  }
+  }
+
+}
